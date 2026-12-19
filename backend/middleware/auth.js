@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 
-const JWT_SECRET = process.env.JWT_SECRET || "aquaguard_jwt_secret_2026";
+const JWT_SECRET = require("../config/jwtSecret");
 
 /**
  * JWT authentication middleware.
