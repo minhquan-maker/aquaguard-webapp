@@ -2,11 +2,15 @@ const express = require("express");
 const pool = require("../db");
 const { upload, uploadToCloudinary } = require("../utils/upload");
 const { authMiddleware, requireAdmin, requireRoles } = require("../middleware/auth");
+const { idParam, validateSosPayload } = require("../middleware/validate");
 const { getLiveLocations } = require("../redisClient");
 const { createNotification } = require("../utils/notifications");
 const dispatch = require("../services/dispatch");
 
 const router = express.Router();
+
+// Reject non-numeric ids with 400 before any handler or query runs.
+router.param("id", idParam);
 
 // ── Lớp chót cho toạ độ: không bao giờ để marker trống ──
 //
@@ -102,14 +106,11 @@ async function logStatusChange(requestId, changedBy, oldStatus, newStatus, note 
  */
 router.post("/", authMiddleware, requireRoles(["citizen"]), upload.array("images", 5), async (req, res) => {
   try {
-    const { location, description, urgency, latitude, longitude } = req.body;
-
-    if (!location || !description) {
-      return res.status(400).json({
-        success: false,
-        message: "Vị trí và mô tả là bắt buộc",
-      });
+    const checked = validateSosPayload(req.body);
+    if (!checked.ok) {
+      return res.status(400).json({ success: false, message: checked.message });
     }
+    const { location, description, urgency, latitude, longitude } = checked.value;
 
     // Upload images to Cloudinary (if any)
     let imageUrls = [];
@@ -129,10 +130,10 @@ router.post("/", authMiddleware, requireRoles(["citizen"]), upload.array("images
         req.user.id,
         location,
         description,
-        urgency || "medium",
+        urgency,
         imageUrls,
-        latitude || null,
-        longitude || null,
+        latitude,
+        longitude,
       ]
     );
 

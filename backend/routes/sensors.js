@@ -21,6 +21,7 @@ const crypto = require("crypto");
 const express = require("express");
 const pool = require("../db");
 const { authMiddleware, requireRoles } = require("../middleware/auth");
+const { idParam } = require("../middleware/validate");
 const { createNotification } = require("../utils/notifications");
 const {
   ONLINE_WINDOW_SEC,
@@ -33,6 +34,7 @@ const {
 } = require("../config/waterLevels");
 
 const router = express.Router();
+router.param("id", idParam);
 
 // Khoảng cách tối thiểu giữa hai điểm ghi vào chuỗi số đo. Thiết bị gửi mỗi
 // ~2s; ghi hết thì một tháng vài trăm nghìn dòng mà biểu đồ chẳng đẹp thêm.

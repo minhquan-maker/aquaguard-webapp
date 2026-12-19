@@ -1,9 +1,12 @@
 const express = require("express");
 const pool = require("../db");
 const { authMiddleware } = require("../middleware/auth");
+const { idParam } = require("../middleware/validate");
 const { createNotification } = require("../utils/notifications");
 
 const router = express.Router();
+router.param("id", idParam);
+router.param("connectionId", idParam);
 
 // ──────────────────────────────────────────────
 // GET /api/family/search?phone=+84...
