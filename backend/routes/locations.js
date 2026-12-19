@@ -1,6 +1,8 @@
 const express = require("express");
 const pool = require("../db");
 const { authMiddleware } = require("../middleware/auth");
+const { parsePositiveInt, parseCoordinates } = require("../middleware/validate");
+const { canViewLiveLocation } = require("../middleware/locationAccess");
 const {
   getLiveLocation,
   getOnlineLocations,
@@ -34,9 +36,16 @@ router.get("/live", authMiddleware, async (req, res) => {
 // ──────────────────────────────────────────────
 router.get("/live/:userId", authMiddleware, async (req, res) => {
   try {
-    const userId = parseInt(req.params.userId, 10);
-    if (!Number.isInteger(userId)) {
+    const userId = parsePositiveInt(req.params.userId);
+    if (userId === null) {
       return res.status(400).json({ success: false, message: "Invalid userId" });
+    }
+
+    if (!(await canViewLiveLocation(pool, req.user, userId))) {
+      return res.status(403).json({
+        success: false,
+        message: "You do not have permission to view this location.",
+      });
     }
 
     const live = await getLiveLocation(userId);
@@ -71,11 +80,14 @@ router.get("/live/:userId", authMiddleware, async (req, res) => {
 router.get("/nearby", authMiddleware, async (req, res) => {
   try {
     const role = VALID_ROLES.includes(req.query.role) ? req.query.role : "rescuer";
-    const lat = Number(req.query.lat);
-    const lng = Number(req.query.lng);
-    const radius = Number(req.query.radius) || 10;
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      return res.status(400).json({ success: false, message: "lat/lng required" });
+    const coords = parseCoordinates(req.query.lat, req.query.lng);
+    if (!coords) {
+      return res.status(400).json({ success: false, message: "Valid lat/lng required" });
+    }
+    const { latitude: lat, longitude: lng } = coords;
+    const radius = req.query.radius === undefined ? 10 : Number(req.query.radius);
+    if (!Number.isFinite(radius) || radius <= 0 || radius > 100) {
+      return res.status(400).json({ success: false, message: "radius must be between 0 and 100 km" });
     }
 
     const results = await nearbyUsers(role, lat, lng, radius);
