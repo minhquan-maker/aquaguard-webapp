@@ -1,10 +1,12 @@
 const express = require("express");
 const pool = require("../db");
 const { authMiddleware, requireAdmin, requireRoles } = require("../middleware/auth");
+const { idParam } = require("../middleware/validate");
 const dispatch = require("../services/dispatch");
 const cfg = require("../config/dispatch");
 
 const router = express.Router();
+router.param("id", idParam);
 
 /**
  * Điều phối cứu hộ tự động — API cho rescuer và admin.
