@@ -16,7 +16,7 @@ const twilioClient = twilio(
 const VERIFY_SERVICE_SID = process.env.TWILIO_VERIFY_SERVICE_SID;
 
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || "aquaguard_jwt_secret_2026";
+const JWT_SECRET = require("../config/jwtSecret");
 const SALT_ROUNDS = 10;
 const ROLE_PASSWORD = process.env.ROLE_PASSWORD || "123456";
 

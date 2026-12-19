@@ -27,7 +27,7 @@ const { rateLimit } = require("./middleware/rateLimit");
 
 const app = express();
 const PORT = process.env.PORT || 5001;
-const JWT_SECRET = process.env.JWT_SECRET || "aquaguard_jwt_secret_2026";
+const JWT_SECRET = require("./config/jwtSecret");
 
 // ── Middleware ──
 const allowedOrigins = [
